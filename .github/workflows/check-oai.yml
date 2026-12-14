@@ -1,0 +1,20 @@
+name: Replay OpenAI effective abc proof
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Build the pinned comparator
+        run: bash scripts/setup-lean.sh "$RUNNER_TEMP/judge" comparator-only
+      - name: Recheck the independently exported Lean proof
+        run: bash scripts/check-oai.sh "$RUNNER_TEMP/judge/con-leche/.lake/build/bin/con-leche"

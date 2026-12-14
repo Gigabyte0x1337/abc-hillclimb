@@ -1,0 +1,19 @@
+{
+  "as_of": "2026-12-13T05:00:00Z",
+  "records": [
+    {
+      "time": "2026-12-13T05:00:00Z",
+      "side": "lower",
+      "value": "613474845886230468750",
+      "credit": "Abderrahmane Nitaj",
+      "evidence": "https://nitaj.users.lmno.cnrs.fr/abc.html"
+    },
+    {
+      "time": "2026-12-13T05:00:00Z",
+      "side": "upper",
+      "value": {"height": 6, "seed": "3000000000000000"},
+      "credit": "OpenAI",
+      "evidence": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L2388-L2409"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+name: Lower bound
+description: Submit an explicit abc triple to raise the lower bound.
+title: "Lower bound: "
+body:
+  - type: textarea
+    id: submission
+    attributes:
+      label: Triple
+      description: Enter a JSON object with a, b and c as positive decimal strings. For large prime factors see SUBMISSIONS.md.
+      render: json
+      placeholder: '{"kind":"lower","a":"...","b":"...","c":"..."}'
+    validations:
+      required: true

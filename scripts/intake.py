@@ -1,0 +1,263 @@
+"""Validate an issue snapshot and publish a verified record on a GitHub runner."""
+
+import hashlib
+import json
+from datetime import datetime, timezone
+from math import gcd, isqrt, prod
+from pathlib import Path
+import os
+import re
+import subprocess
+import sys
+import time
+
+from board import Bound, compare, standings, ROOT
+
+DIGITS = 1000
+TRIAL_LIMIT = 50_000
+ALLOWED_LOGIN = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9-]{0,38}")
+
+
+class Invalid(ValueError):
+    pass
+
+
+def need(condition, message):
+    if not condition:
+        raise Invalid(message)
+
+
+def number(value):
+    need(isinstance(value, str) and re.fullmatch(rf"[1-9][0-9]{{0,{DIGITS - 1}}}", value),
+         f"Use positive decimal strings with at most {DIGITS} digits.")
+    return int(value)
+
+
+def factors_of(n):
+    factors = []
+    for p in range(2, min(TRIAL_LIMIT, isqrt(n)) + 1):
+        if p * p > n:
+            break
+        if n % p == 0:
+            e = 0
+            while n % p == 0:
+                n //= p
+                e += 1
+            factors.append((p, e))
+    if n > 1:
+        need(n <= TRIAL_LIMIT ** 2 or isqrt(n) <= TRIAL_LIMIT,
+             "Supply the complete factorization of each term and Lucas witnesses for large primes.")
+        factors.append((n, 1))
+    return factors
+
+
+def is_small_prime(p):
+    return p >= 2 and all(p % d for d in range(2, isqrt(p) + 1))
+
+
+def split_factors(rows, target):
+    need(isinstance(rows, list) and len(rows) <= target.bit_length(), "Invalid factor list.")
+    result, used = [], set()
+    for row in rows:
+        need(isinstance(row, list) and len(row) == 2, "Use [prime, exponent] pairs.")
+        p, e = number(row[0]), row[1]
+        need(2 <= p <= target and type(e) is int and 0 < e <= target.bit_length() and p not in used,
+             "Factor bases and exponents must be in range, with distinct bases.")
+        need((p.bit_length() - 1) * e < target.bit_length(), "A listed power is too large.")
+        power = p ** e
+        need(target % power == 0, "A listed power does not divide the claimed product.")
+        target //= power
+        used.add(p)
+        result.append((p, e))
+    need(target == 1, "The factorization is incomplete.")
+    return sorted(result)
+
+
+def prime(p, witnesses, verified):
+    if p in verified:
+        return
+    if p <= TRIAL_LIMIT ** 2:
+        need(is_small_prime(p), "A claimed prime is composite.")
+    else:
+        cert = witnesses.get(str(p))
+        need(isinstance(cert, dict), "A large prime is missing its Lucas certificate.")
+        f = split_factors(cert.get("factors"), p - 1)
+        w = number(cert.get("witness"))
+        need(w < p and pow(w, p - 1, p) == 1, "Invalid Lucas witness.")
+        for q, _ in f:
+            prime(q, witnesses, verified)
+            need(gcd(pow(w, (p - 1) // q, p) - 1, p) == 1, "Invalid Lucas witness order.")
+    verified.add(p)
+
+
+def lower(payload):
+    a, b, c = (number(payload.get(k)) for k in "abc")
+    need(a + b == c, "a + b does not equal c.")
+    need(gcd(a, b) == 1, "a and b must be coprime.")
+    provided = payload.get("factorizations")
+    witnesses = payload.get("primality", {})
+    need(isinstance(witnesses, dict), "Use an object for primality witnesses.")
+    if provided is None:
+        factors = [factors_of(n) for n in (a, b, c)]
+    else:
+        need(isinstance(provided, list) and len(provided) == 3,
+             "Provide the three factorizations in a, b, c order.")
+        factors = [split_factors(f, n) for f, n in zip(provided, (a, b, c))]
+    distinct = {p for factors_of_term in factors for p, _ in factors_of_term}
+    verified = set()
+    for p in distinct:
+        prime(p, witnesses, verified)
+    radical = prod(distinct)
+    need(c * c >= radical ** 3, "The triple does not reach quality 1.5.")
+    record = {"triple": [str(a), str(b), str(c)], "radical": str(radical),
+              "factorizations": [[(str(p), e) for p, e in fs] for fs in factors],
+              "primality": {str(p): witnesses[str(p)] for p in sorted(verified)
+                            if p > TRIAL_LIMIT ** 2}}
+    return str(c), record
+
+
+def block(text, language):
+    matches = re.findall(rf"(?m)^`{{3}}{language}[ \t]*\r?\n([\s\S]*?)^\x60{{3}}[ \t]*\r?$", text)
+    need(len(matches) == 1, f"Include one fenced {language} block.")
+    return matches[0]
+
+
+def parse_issue(issue, repository):
+    body = issue.get("body") or ""
+    login = issue["user"]["login"]
+    need(ALLOWED_LOGIN.fullmatch(login), "The submission needs a GitHub user account.")
+    author = f"@{login}"
+    issue_number = issue["number"]
+    digest = hashlib.sha256(body.encode()).hexdigest()
+    entry = {"issue": issue_number, "credit": author,
+             "evidence": f"https://github.com/{repository}/issues/{issue_number}",
+             "body_sha256": digest}
+    try:
+        payload = json.loads(block(body, "json"))
+        need(isinstance(payload, dict), "Submit a JSON object.")
+        side = payload.get("kind")
+        if side == "lower":
+            value, evidence = lower(payload)
+            return entry | {"side": side, "value": value, "certificate": evidence}, None
+        if side == "upper":
+            value = payload.get("bound")
+            if isinstance(value, dict):
+                h = value.get("height")
+                need(type(h) is int and 0 <= h <= 64, "Tower height must be 0 through 64.")
+                number(value.get("seed"))
+                value = {"height": h, "seed": value["seed"]}
+            else:
+                number(value)
+            source = block(body, "lean")
+            need(len(source.encode()) <= 60_000, "The Lean proof must fit in 60 KB.")
+            return entry | {"side": side, "value": value}, source
+        raise Invalid("Use kind lower or upper.")
+    except (Invalid, json.JSONDecodeError, RecursionError) as error:
+        return entry | {"rejection": str(error) if isinstance(error, Invalid)
+                        else "Invalid JSON or certificate nesting."}, None
+
+
+def gh(*args):
+    return subprocess.check_output(["gh", *args], text=True)
+
+
+def git(*args):
+    return subprocess.run(["git", *args], check=True, cwd=ROOT,
+                          stdout=subprocess.DEVNULL)
+
+
+def verdict(candidate, ledger):
+    if any(r.get("issue") == candidate["issue"] for r in ledger["records"]):
+        return "already accepted"
+    if "rejection" in candidate:
+        return candidate["rejection"]
+    _, _, current = standings(ledger)
+    side, value = candidate["side"], Bound.parse(candidate["value"])
+    order = compare(value, current[side])
+    if side == "lower" and order != 1:
+        return "The proposed c does not exceed the current lower bound."
+    if side == "upper" and order != -1:
+        return "The proposed upper bound does not improve the current upper bound."
+    if (side == "lower" and compare(value, current["upper"]) > 0
+            or side == "upper" and compare(value, current["lower"]) < 0):
+        return "The claim conflicts with the opposite certified bound. A maintainer must investigate."
+    return "accepted"
+
+
+def prepare(repository, n):
+    issue = json.loads(gh("api", f"repos/{repository}/issues/{n}"))
+    candidate, proof = parse_issue(issue, repository)
+    decision = verdict(candidate, json.loads((ROOT / "history.json").read_text()))
+    if decision != "accepted":
+        candidate["rejection"] = decision
+        proof = None
+    if proof is not None:
+        # This path belongs to the runner. Neither its name nor its directory comes from the issue.
+        Path(os.environ["RUNNER_TEMP"], "Submission.lean").write_text(proof)
+    with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+        f.write("candidate=" + json.dumps(candidate, ensure_ascii=True, separators=(",", ":")) + "\n")
+        f.write(f"needs_lean={str(proof is not None).lower()}\n")
+
+
+def publish(repository, candidate, lean_result):
+    n = candidate["issue"]
+    if candidate.get("side") == "upper" and "rejection" not in candidate and lean_result != "passed":
+        if lean_result != "rejected":
+            comment(repository, n, candidate["body_sha256"], "The Lean checker did not finish. "
+                    "See the Actions run. This submission can be retried without losing the issue.")
+            raise SystemExit("Lean checker did not finish")
+        candidate["rejection"] = "Lean did not validate a proof of the submitted bound. See the Actions run."
+    for retry in range(8):
+        git("fetch", "origin", "main")
+        # This reset runs only in the disposable runner checkout.
+        git("reset", "--hard", "origin/main")
+        ledger = json.loads((ROOT / "history.json").read_text())
+        result = verdict(candidate, ledger)
+        if result == "already accepted":
+            accepted = next(row for row in ledger["records"] if row.get("issue") == n)
+            comment(repository, n, accepted["body_sha256"], accepted_text(accepted))
+            return
+        issue = json.loads(gh("api", f"repos/{repository}/issues/{n}"))
+        if hashlib.sha256((issue.get("body") or "").encode()).hexdigest() != candidate["body_sha256"]:
+            print("Superseded by an edited issue. The edit has its own run.")
+            return
+        if result != "accepted":
+            comment(repository, n, candidate["body_sha256"], f"**Not accepted.** {result}")
+            return
+        when = max(ledger["as_of"], datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
+        candidate["time"] = when
+        ledger["as_of"] = when
+        ledger["records"].append(candidate)
+        (ROOT / "history.json").write_text(json.dumps(ledger, indent=2) + "\n")
+        subprocess.run([sys.executable, str(ROOT / "scripts/board.py")], check=True, cwd=ROOT)
+        git("add", "--", "history.json", "README.md", "bounds.svg")
+        git("commit", "-m", f"Accept {candidate['side']} bound from issue #{n}")
+        attempt = subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=ROOT)
+        if attempt.returncode == 0:
+            comment(repository, n, candidate["body_sha256"], accepted_text(candidate))
+            return
+        time.sleep(min(2 ** retry, 15))
+    raise SystemExit("Could not publish after eight attempts")
+
+
+def accepted_text(row):
+    return f"**Accepted.** The new {row['side']} bound is `{Bound.parse(row['value']).label()}`."
+
+
+def comment(repository, n, digest, message):
+    endpoint = f"repos/{repository}/issues/{n}/comments"
+    marker = "<!-- abc-hillclimb:" + hashlib.sha256(f"{digest}:{message}".encode()).hexdigest() + " -->"
+    pages = json.loads(gh("api", endpoint, "--paginate", "--slurp"))
+    if not any(marker in c["body"] and c["user"]["login"] == "github-actions[bot]"
+               for page in pages for c in page):
+        gh("api", "--method", "POST", endpoint, "-f", f"body={message}\n\n{marker}")
+
+
+if __name__ == "__main__":
+    repository = os.environ["GITHUB_REPOSITORY"]
+    if sys.argv[1] == "prepare":
+        prepare(repository, int(os.environ["ISSUE_NUMBER"]))
+    elif sys.argv[1] == "publish":
+        publish(repository, json.loads(os.environ["CANDIDATE"]), os.environ["LEAN_RESULT"])
+    else:
+        raise SystemExit("Use prepare or publish")

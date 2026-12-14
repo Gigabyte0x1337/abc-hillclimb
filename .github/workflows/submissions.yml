@@ -1,0 +1,81 @@
+name: Verify competition issue
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Existing issue number to recheck
+        required: true
+        type: number
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  verify:
+    if: github.event_name == 'workflow_dispatch' || github.event.issue.user.type == 'User'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      candidate: ${{ steps.prepare.outputs.candidate }}
+      needs_lean: ${{ steps.prepare.outputs.needs_lean }}
+      verdict: ${{ steps.lean.outputs.verdict }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Read issue and validate input
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number || inputs.issue }}
+        run: python3 scripts/intake.py prepare
+      - name: Set up Lean and independent checker
+        if: steps.prepare.outputs.needs_lean == 'true'
+        run: bash scripts/setup-lean.sh "$RUNNER_TEMP/judge"
+      - name: Check the Lean proof in isolation
+        if: steps.prepare.outputs.needs_lean == 'true'
+        id: lean
+        env:
+          CANDIDATE: ${{ steps.prepare.outputs.candidate }}
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/judge"
+          bound="$(python3 -c 'import json,os; print(json.dumps(json.loads(os.environ["CANDIDATE"])["value"]))')"
+          status=0
+          python3 scripts/verify_lean.py --runtime docker \
+            --lean "$(cat "$work/lean-prefix")/bin/lean" \
+            --lean-path "$(cat "$work/lean-path")" \
+            --comparator "$work/con-leche/.lake/build/bin/con-leche" \
+            --bound "$bound" "$RUNNER_TEMP/Submission.lean" || status=$?
+          case "$status" in
+            0) echo "verdict=passed" >> "$GITHUB_OUTPUT" ;;
+            31) echo "verdict=rejected" >> "$GITHUB_OUTPUT" ;;
+            *) exit "$status" ;;
+          esac
+
+  publish:
+    needs: verify
+    if: always() && needs.verify.outputs.candidate != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: main
+      - name: Record result and reply to the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ needs.verify.outputs.candidate }}
+          LEAN_RESULT: ${{ needs.verify.outputs.verdict }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          python3 scripts/intake.py publish

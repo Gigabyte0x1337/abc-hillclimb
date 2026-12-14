@@ -1,0 +1,21 @@
+name: Upper bound
+description: Submit a global upper bound and a Lean proof.
+title: "Upper bound: "
+body:
+  - type: textarea
+    id: bound
+    attributes:
+      label: Bound
+      description: Enter a JSON object with kind upper and the bound as a decimal string or a tower object.
+      render: json
+      placeholder: '{"kind":"upper","bound":{"height":4,"seed":"9600003"}}'
+    validations:
+      required: true
+  - type: textarea
+    id: proof
+    attributes:
+      label: Lean proof
+      description: Import Hillclimb and give a complete theorem named hillclimb_upper. See SUBMISSIONS.md.
+      render: lean
+    validations:
+      required: true
