@@ -98,7 +98,7 @@ def recover_modules(data, target):
         return False
 
 
-def check(candidate, source, sandbox, lean, comparator, search_paths):
+def check(candidate, source, sandbox, lean, comparator, search_paths, compare_timeout):
     value = Bound.parse(candidate)
     bound = f"Hillclimb.tower {value.height} {value.seed}" if value.height else str(value.seed)
     statement = f"theorem hillclimb_upper : Hillclimb.IsUpperBound ({bound})"
@@ -142,7 +142,7 @@ def check(candidate, source, sandbox, lean, comparator, search_paths):
         return sandbox.run(bindings, ["/bin/sh", "-ec", wrapped, "sh", "--jobs=4", "--olean",
                            f"--trusted-search-path=/input:{base_path}",
                            f"--search-path=/solution:{base_path}",
-                           "--compare", "Challenge", "Solution"])
+                           "--compare", "Challenge", "Solution"], timeout=compare_timeout)
 
 
 def arguments():
@@ -152,6 +152,7 @@ def arguments():
     parser.add_argument("--runtime", choices=("bwrap", "docker"), default="docker")
     parser.add_argument("--lean-path", required=True)
     parser.add_argument("--bound", required=True)
+    parser.add_argument("--compare-timeout", type=int, default=240)
     parser.add_argument("source", type=Path)
     return parser.parse_args()
 
@@ -162,6 +163,6 @@ if __name__ == "__main__":
     args = arguments()
     paths = [Path(p).resolve() for p in args.lean_path.split(":") if p and Path(p).is_dir()]
     result = check(json.loads(args.bound), args.source, Sandbox(args.runtime), args.lean.resolve(),
-                   args.comparator.resolve(), paths)
+                   args.comparator.resolve(), paths, args.compare_timeout)
     print("Verified" if result else "Proof rejected")
     raise SystemExit(0 if result else 31)

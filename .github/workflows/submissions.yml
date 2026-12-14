@@ -18,7 +18,7 @@ jobs:
   verify:
     if: github.event_name == 'workflow_dispatch' || github.event.issue.user.type == 'User'
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 45
     outputs:
       candidate: ${{ steps.prepare.outputs.candidate }}
       needs_lean: ${{ steps.prepare.outputs.needs_lean }}
@@ -56,12 +56,16 @@ jobs:
           set -euo pipefail
           work="$RUNNER_TEMP/judge"
           bound="$(python3 -c 'import json,os; print(json.dumps(json.loads(os.environ["CANDIDATE"])["value"]))')"
+          compare_timeout=240
+          if python3 -c 'import json,os,sys; sys.exit(json.loads(os.environ["CANDIDATE"])["environment"] != "openai-effective-abc")'; then
+            compare_timeout=900
+          fi
           status=0
           python3 scripts/verify_lean.py --runtime docker \
             --lean "$(cat "$work/lean-prefix")/bin/lean" \
             --lean-path "$(cat "$work/lean-path")" \
             --comparator "$work/con-leche/.lake/build/bin/con-leche" \
-            --bound "$bound" "$RUNNER_TEMP/Submission.lean" || status=$?
+            --bound "$bound" --compare-timeout "$compare_timeout" "$RUNNER_TEMP/Submission.lean" || status=$?
           case "$status" in
             0) echo "verdict=passed" >> "$GITHUB_OUTPUT" ;;
             31) echo "verdict=rejected" >> "$GITHUB_OUTPUT" ;;

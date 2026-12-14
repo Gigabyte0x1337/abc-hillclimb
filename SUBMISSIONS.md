@@ -60,7 +60,9 @@ with the network disabled and no GitHub credentials. A separate container
 runs the independent [con-leche comparator](https://github.com/leanprover/con-leche)
 against a trusted statement generated from the decimal bound fields. The
 publishing job receives the verified verdict and sanitized record fields.
-Lean source is limited to 60 KB and two 240-second phases.
+Lean source is limited to 60 KB. Elaboration has four minutes. Comparison
+has four minutes for ordinary submissions and fifteen for the OpenAI
+proof environment, which checks a substantially larger import closure.
 
 The [OpenAI proof replay](https://github.com/Vilin97/abc-hillclimb/actions/workflows/check-oai.yml)
 uses the same pinned comparator in export mode. It verifies the six
