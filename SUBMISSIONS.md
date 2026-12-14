@@ -60,7 +60,7 @@ with the network disabled and no GitHub credentials. A separate container
 runs the independent [con-leche comparator](https://github.com/leanprover/con-leche)
 against a trusted statement generated from the decimal bound fields. The
 publishing job receives the verified verdict and sanitized record fields.
-Lean source is limited to 60 KB. Elaboration has four minutes. Comparison
+Inline Lean source is limited to 60 KB. Elaboration has four minutes. Comparison
 has four minutes for ordinary submissions and fifteen for the OpenAI
 proof environment, which checks a substantially larger import closure.
 
@@ -76,3 +76,17 @@ The [OpenAI corollary example](examples/openai-effective-bound.lean) uses
 the upstream logarithmic theorem at radical saving `1/3` to prove
 `B(0.5) ≤ tow_4(9600003)`. The issue checker compares that corollary
 against the same generated global statement used for other submissions.
+
+### Longer Lean submissions
+
+For source up to 950 KB, use a file already stored in this repository at
+`proofs/<sha256>.lean`, where the filename is its lowercase SHA256 digest.
+Pin the exact Git commit and the digest in the issue's JSON object. The
+file can live on a proof-source branch.
+
+```json
+{"kind":"upper","bound":{"height":4,"seed":"136"},"environment":"openai-effective-abc","source":{"commit":"<40 hexadecimal digits>","sha256":"<64 hexadecimal digits>"}}
+```
+
+The linked file replaces the inline Lean block. The runner verifies the
+digest before passing the file to the same isolated checker.

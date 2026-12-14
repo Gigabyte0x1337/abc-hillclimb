@@ -1,5 +1,7 @@
 """Validate an issue snapshot and publish a verified record on a GitHub runner."""
 
+import base64
+import binascii
 import hashlib
 import json
 from datetime import datetime, timezone
@@ -151,9 +153,19 @@ def parse_issue(issue, repository):
             environment = payload.get("environment", "mathlib")
             need(environment in ("mathlib", "openai-effective-abc"),
                  "Use the mathlib or openai-effective-abc proof environment.")
+            candidate = entry | {"side": side, "value": value, "environment": environment}
+            if "source" in payload:
+                ref = payload["source"]
+                need(isinstance(ref, dict) and set(ref) == {"commit", "sha256"},
+                     "Use a source object containing commit and sha256.")
+                need(isinstance(ref["commit"], str) and re.fullmatch("[0-9a-f]{40}", ref["commit"]),
+                     "Pin the proof file to a full Git commit.")
+                need(isinstance(ref["sha256"], str) and re.fullmatch("[0-9a-f]{64}", ref["sha256"]),
+                     "Supply the proof file's lowercase SHA256.")
+                return candidate | {"source": ref}, None
             source = block(body, "lean")
-            need(len(source.encode()) <= 60_000, "The Lean proof must fit in 60 KB.")
-            return entry | {"side": side, "value": value, "environment": environment}, source
+            need(len(source.encode()) <= 60_000, "Inline Lean source must fit in 60 KB.")
+            return candidate, source
         raise Invalid("Use kind lower or upper.")
     except (Invalid, json.JSONDecodeError, RecursionError) as error:
         return entry | {"rejection": str(error) if isinstance(error, Invalid)
@@ -187,6 +199,26 @@ def verdict(candidate, ledger):
     return "accepted"
 
 
+def read_source(repository, ref):
+    # Resolve only one content-addressed file in this repository. The issue
+    # cannot supply an arbitrary URL, filename, command or mutable ref.
+    path = f"proofs/{ref['sha256']}.lean"
+    try:
+        raw = gh("api", "--method", "GET", f"repos/{repository}/contents/{path}",
+                 "-f", f"ref={ref['commit']}")
+        row = json.loads(raw)
+        need(row.get("type") == "file" and row.get("path") == path
+             and row.get("encoding") == "base64"
+             and type(row.get("size")) is int and 0 < row["size"] <= 950_000,
+             "The pinned source must be a .lean file of at most 950 KB.")
+        body = base64.b64decode("".join(row["content"].splitlines()), validate=True)
+        need(len(body) == row["size"] and hashlib.sha256(body).hexdigest() == ref["sha256"],
+             "The pinned source digest does not match.")
+        return body.decode("utf-8")
+    except (subprocess.CalledProcessError, KeyError, UnicodeDecodeError, binascii.Error) as error:
+        raise Invalid("Could not read the pinned proof file in this repository.") from error
+
+
 def prepare(repository, n):
     issue = json.loads(gh("api", f"repos/{repository}/issues/{n}"))
     candidate, proof = parse_issue(issue, repository)
@@ -194,6 +226,11 @@ def prepare(repository, n):
     if decision != "accepted":
         candidate["rejection"] = decision
         proof = None
+    if decision == "accepted" and "source" in candidate:
+        try:
+            proof = read_source(repository, candidate["source"])
+        except Invalid as error:
+            candidate["rejection"] = str(error)
     if proof is not None:
         # This path belongs to the runner. Neither its name nor its directory comes from the issue.
         Path(os.environ["RUNNER_TEMP"], "Submission.lean").write_text(proof)
