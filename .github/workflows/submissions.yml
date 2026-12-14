@@ -74,7 +74,7 @@ jobs:
 
   publish:
     needs: verify
-    if: always() && needs.verify.outputs.candidate != ''
+    if: ${{ !cancelled() && needs.verify.outputs.candidate != '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 6
     permissions:

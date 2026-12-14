@@ -202,12 +202,21 @@ def prepare(repository, n):
         f.write(f"needs_lean={str(proof is not None).lower()}\n")
 
 
+def current_revision(repository, number, digest):
+    issue = json.loads(gh("api", f"repos/{repository}/issues/{number}"))
+    return hashlib.sha256((issue.get("body") or "").encode()).hexdigest() == digest
+
+
 def publish(repository, candidate, lean_result):
     n = candidate["issue"]
     if candidate.get("side") == "upper" and "rejection" not in candidate and lean_result != "passed":
         if lean_result != "rejected":
-            comment(repository, n, candidate["body_sha256"], "The Lean checker did not finish. "
-                    "See the Actions run. This submission can be retried without losing the issue.")
+            if not current_revision(repository, n, candidate["body_sha256"]):
+                print("Superseded by an edited issue. The edit has its own run.")
+                return
+            run_url = f"https://github.com/{repository}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+            comment(repository, n, candidate["body_sha256"],
+                    f"The [Lean checker run]({run_url}) did not finish. The issue is open for retry.")
             raise SystemExit("Lean checker did not finish")
         candidate["rejection"] = "Lean did not validate a proof of the submitted bound. See the Actions run."
     for retry in range(8):
@@ -221,8 +230,7 @@ def publish(repository, candidate, lean_result):
             comment(repository, n, accepted["body_sha256"], accepted_text(accepted))
             close_issue(repository, n, "completed")
             return
-        issue = json.loads(gh("api", f"repos/{repository}/issues/{n}"))
-        if hashlib.sha256((issue.get("body") or "").encode()).hexdigest() != candidate["body_sha256"]:
+        if not current_revision(repository, n, candidate["body_sha256"]):
             print("Superseded by an edited issue. The edit has its own run.")
             return
         if result != "accepted":
