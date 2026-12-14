@@ -17,20 +17,21 @@
 <line class="grid" x1="58.00" y1="66" x2="58.00" y2="289"/>
 <text class="muted" text-anchor="middle" x="58.00" y="311">13 Dec 05:00</text>
 <line class="grid" x1="206.00" y1="66" x2="206.00" y2="289"/>
-<text class="muted" text-anchor="middle" x="206.00" y="311">13 Dec 15:21</text>
+<text class="muted" text-anchor="middle" x="206.00" y="311">13 Dec 15:30</text>
 <line class="grid" x1="354.00" y1="66" x2="354.00" y2="289"/>
-<text class="muted" text-anchor="middle" x="354.00" y="311">14 Dec 01:43</text>
+<text class="muted" text-anchor="middle" x="354.00" y="311">14 Dec 02:01</text>
 <line class="grid" x1="502.00" y1="66" x2="502.00" y2="289"/>
-<text class="muted" text-anchor="middle" x="502.00" y="311">14 Dec 12:05</text>
+<text class="muted" text-anchor="middle" x="502.00" y="311">14 Dec 12:31</text>
 <line class="grid" x1="650.00" y1="66" x2="650.00" y2="289"/>
-<text class="muted" text-anchor="middle" x="650.00" y="311">14 Dec 22:26</text>
+<text class="muted" text-anchor="middle" x="650.00" y="311">14 Dec 23:02</text>
 <text x="354" y="338" class="muted" text-anchor="middle">Time (UTC)</text>
-<path class="upper" d="M 58.00 84.47 H 650" style="fill:none" stroke-width="3" stroke-dasharray="8 5"/>
+<path class="upper" d="M 58.00 84.47 H 576.00 V 154.13 H 650" style="fill:none" stroke-width="3" stroke-dasharray="8 5"/>
 <circle class="upper" cx="58.00" cy="84.47" r="4"><title>Upper bound tow_6(3000000000000000)</title></circle>
-<path class="lower" d="M 58.00 269.38 H 576.00 V 268.01 H 650" style="fill:none" stroke-width="3" stroke-dasharray="none"/>
+<circle class="upper" cx="576.00" cy="154.13" r="4"><title>Upper bound tow_4(9600003)</title></circle>
+<path class="lower" d="M 58.00 269.38 H 568.75 V 268.01 H 650" style="fill:none" stroke-width="3" stroke-dasharray="none"/>
 <circle class="lower" cx="58.00" cy="269.38" r="4"><title>Lower bound 613474845886230468750</title></circle>
-<circle class="lower" cx="576.00" cy="268.01" r="4"><title>Lower bound 215580409493697049516355837</title></circle>
-<text class="ink" x="664" y="89.47">Upper bound</text>
+<circle class="lower" cx="568.75" cy="268.01" r="4"><title>Lower bound 215580409493697049516355837</title></circle>
+<text class="ink" x="664" y="159.13">Upper bound</text>
 <text class="ink" x="664" y="273.01">Lower bound</text>
 </g>
 </svg>
