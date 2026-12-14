@@ -17,19 +17,20 @@
 <line class="grid" x1="58.00" y1="66" x2="58.00" y2="289"/>
 <text class="muted" text-anchor="middle" x="58.00" y="311">13 Dec 05:00</text>
 <line class="grid" x1="206.00" y1="66" x2="206.00" y2="289"/>
-<text class="muted" text-anchor="middle" x="206.00" y="311">13 Dec 05:00</text>
+<text class="muted" text-anchor="middle" x="206.00" y="311">13 Dec 14:04</text>
 <line class="grid" x1="354.00" y1="66" x2="354.00" y2="289"/>
-<text class="muted" text-anchor="middle" x="354.00" y="311">13 Dec 05:00</text>
+<text class="muted" text-anchor="middle" x="354.00" y="311">13 Dec 23:08</text>
 <line class="grid" x1="502.00" y1="66" x2="502.00" y2="289"/>
-<text class="muted" text-anchor="middle" x="502.00" y="311">13 Dec 05:00</text>
+<text class="muted" text-anchor="middle" x="502.00" y="311">14 Dec 08:12</text>
 <line class="grid" x1="650.00" y1="66" x2="650.00" y2="289"/>
-<text class="muted" text-anchor="middle" x="650.00" y="311">13 Dec 05:00</text>
+<text class="muted" text-anchor="middle" x="650.00" y="311">14 Dec 17:16</text>
 <text x="354" y="338" class="muted" text-anchor="middle">Time (UTC)</text>
 <path class="upper" d="M 58.00 84.47 H 650" style="fill:none" stroke-width="3" stroke-dasharray="8 5"/>
 <circle class="upper" cx="58.00" cy="84.47" r="4"><title>Upper bound tow_6(3000000000000000)</title></circle>
-<path class="lower" d="M 58.00 269.38 H 650" style="fill:none" stroke-width="3" stroke-dasharray="none"/>
+<path class="lower" d="M 58.00 269.38 H 650.00 V 268.01 H 650" style="fill:none" stroke-width="3" stroke-dasharray="none"/>
 <circle class="lower" cx="58.00" cy="269.38" r="4"><title>Lower bound 613474845886230468750</title></circle>
+<circle class="lower" cx="650.00" cy="268.01" r="4"><title>Lower bound 215580409493697049516355837</title></circle>
 <text class="ink" x="664" y="89.47">Upper bound</text>
-<text class="ink" x="664" y="274.38">Lower bound</text>
+<text class="ink" x="664" y="273.01">Lower bound</text>
 </g>
 </svg>

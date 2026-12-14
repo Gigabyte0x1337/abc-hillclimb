@@ -10,16 +10,17 @@ so the quality threshold is equivalently `log(c) / log(rad(abc)) > 1.5`.
 
 ## Standings
 
-**Current bracket** · `613474845886230468750 ≤ B(0.5) ≤ tow_6(3000000000000000)`
+**Current bracket** · `215580409493697049516355837 ≤ B(0.5) ≤ tow_6(3000000000000000)`
 
-**Exact gap ratio U/L** · `tow_6(3000000000000000) / 613474845886230468750`
+**Exact gap ratio U/L** · `tow_6(3000000000000000) / 215580409493697049516355837`
 
-Updated 13 December 2026 at 05:00 UTC. [Machine-readable history](history.json)
+Updated 14 December 2026 at 17:16 UTC. [Machine-readable history](history.json)
 
 ![Lower and upper bounds over time on a shared iterated-log scale](bounds.svg)
 
 | Accepted (UTC) | Side | New bound | GitHub account or historical credit | Issue or source |
 | --- | --- | --- | --- | --- |
+| 2026-12-14 17:16:01 | Lower | `215580409493697049516355837` | @Vilin97 | [#1](https://github.com/Vilin97/abc-hillclimb/issues/1) |
 | 2026-12-13 05:00:00 | Upper | `tow_6(3000000000000000)` | OpenAI | [Source](https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L2388-L2409) |
 | 2026-12-13 05:00:00 | Lower | `613474845886230468750` | Abderrahmane Nitaj | [Source](https://nitaj.users.lmno.cnrs.fr/abc.html) |
 

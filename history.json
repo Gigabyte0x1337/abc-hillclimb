@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-13T05:00:00Z",
+  "as_of": "2026-12-14T17:16:01Z",
   "records": [
     {
       "time": "2026-12-13T05:00:00Z",
@@ -11,9 +11,82 @@
     {
       "time": "2026-12-13T05:00:00Z",
       "side": "upper",
-      "value": {"height": 6, "seed": "3000000000000000"},
+      "value": {
+        "height": 6,
+        "seed": "3000000000000000"
+      },
       "credit": "OpenAI",
       "evidence": "https://github.com/openai/math/blob/0a7d702ba75db81ba09de7600adeefcd637588c1/preprints/The-abc-conjecture-December-11-2026/build/main.tex#L2388-L2409"
+    },
+    {
+      "issue": 1,
+      "credit": "@Vilin97",
+      "evidence": "https://github.com/Vilin97/abc-hillclimb/issues/1",
+      "body_sha256": "0f36ae1131a13ad4dbf7cb3e7eedb6729428eca104664a6d580376bd8016038a",
+      "side": "lower",
+      "value": "215580409493697049516355837",
+      "certificate": {
+        "triple": [
+          "27988912741646175895027712",
+          "187591496752050873621328125",
+          "215580409493697049516355837"
+        ],
+        "radical": "213678916211268690",
+        "factorizations": [
+          [
+            [
+              "2",
+              65
+            ],
+            [
+              "13",
+              2
+            ],
+            [
+              "67",
+              2
+            ]
+          ],
+          [
+            [
+              "3",
+              3
+            ],
+            [
+              "5",
+              7
+            ],
+            [
+              "17",
+              2
+            ],
+            [
+              "19",
+              1
+            ],
+            [
+              "503",
+              6
+            ]
+          ],
+          [
+            [
+              "7",
+              17
+            ],
+            [
+              "359",
+              3
+            ],
+            [
+              "20029",
+              1
+            ]
+          ]
+        ],
+        "primality": {}
+      },
+      "time": "2026-12-14T17:16:01Z"
     }
   ]
 }
