@@ -1,7 +1,8 @@
 # Submission formats
 
 Open an issue using the matching form. You can also use a blank issue with
-the same fenced blocks. To correct a rejection, edit the issue. Successful
+the same fenced blocks. The bot closes checked issues. To correct a rejection,
+edit the issue and reopen it if GitHub does not start a new run. Successful
 entries are kept as dated records.
 
 ## Lower bound
@@ -50,8 +51,8 @@ theorem hillclimb_upper :
 The statement is defined in [Hillclimb.lean](lean/Hillclimb.lean). It covers
 **all** coprime positive triples at the 1.5 quality threshold. A proof that
 only excludes a finite interval does not qualify for the upper leaderboard.
-Upper submissions use Lean 4.36.0, the pinned Mathlib revision, and standard
-Lean axioms. The hosted checker supports the import closures of
+Standard upper submissions use Lean 4.36.0, the pinned Mathlib revision, and
+standard Lean axioms. The hosted checker supports the import closures of
 `Mathlib.Data.Nat.Squarefree` and `Mathlib.Tactic`.
 
 The checker elaborates the issue source in a resource-limited container
@@ -65,3 +66,11 @@ The [OpenAI proof replay](https://github.com/Vilin97/abc-hillclimb/actions/workf
 uses the same pinned comparator in export mode. It verifies the six
 `EffectiveABC` theorems from digest-pinned exports of the original
 proofs. [Export and independent verification details](https://math.mit.edu/~drew/abc/#effectiveabc)
+
+To use the pinned upstream effective abc proof, put
+`"environment":"openai-effective-abc"` alongside the upper bound in JSON.
+This selects Lean 4.34.1 and the Mathlib revision used by the upstream proof.
+The [OpenAI corollary example](examples/openai-effective-bound.lean) uses
+the upstream logarithmic theorem at radical saving `1/3` to prove
+`B(0.5) ≤ tow_4(9600003)`. The issue checker compares that corollary
+against the same generated global statement used for other submissions.

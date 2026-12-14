@@ -85,14 +85,15 @@ def standings(ledger):
 
 def chart(end, history):
     start = history[0][0]
-    if end == start:
-        end = start + timedelta(seconds=1)
+    duration = end - start
+    padding = min(max(duration / 7, timedelta(hours=2)), timedelta(days=7))
+    plot_end = end + padding
     values = [value.scale() for _, _, value, _ in history]
     lo, hi = int(min(values)), int(max(values)) + 1
     axis_left, axis_right, axis_top, axis_bottom = 58, 650, 66, 284
 
     def x(when):
-        return axis_left + (axis_right - axis_left) * (when - start) / (end - start)
+        return axis_left + (axis_right - axis_left) * (when - start) / (plot_end - start)
 
     def y(value):
         return axis_bottom - (axis_bottom - axis_top) * (value - lo) / (hi - lo)
@@ -118,10 +119,10 @@ def chart(end, history):
         out.append(f'<line class="grid" x1="{axis_left}" y1="{pos:.2f}" '
                    f'x2="{axis_right}" y2="{pos:.2f}"/>')
         out.append(f'<text class="muted" x="46" y="{pos + 5:.2f}" text-anchor="end">{tick}</text>')
-    days = (end - start).total_seconds() / 86400
+    days = (plot_end - start).total_seconds() / 86400
     date_format = "%d %b %H:%M" if days < 2 else "%d %b" if days < 300 else "%b %Y"
     for i in range(5):
-        when = start + (end - start) * i / 4
+        when = start + (plot_end - start) * i / 4
         pos = x(when)
         out.append(f'<line class="grid" x1="{pos:.2f}" y1="{axis_top}" '
                    f'x2="{pos:.2f}" y2="{axis_bottom + 5}"/>')

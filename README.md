@@ -37,7 +37,7 @@ Updated 14 December 2026 at 17:16 UTC. [Machine-readable history](history.json)
 
 GitHub Actions check opened, edited, and reopened submissions. An accepted
 record updates the ledger, graph, and README and receives a verdict on
-the issue. Dates in the leaderboard are UTC. The initial entries show the
+the issue. Checked issues close automatically. Dates in the leaderboard are UTC. The initial entries show the
 best published lower bound we found through 13 December 2026 and the
 effective upper bound in OpenAI's Theorem A. These historical entries
 link directly to their sources.

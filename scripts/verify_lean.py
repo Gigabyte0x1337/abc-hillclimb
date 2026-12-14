@@ -105,16 +105,18 @@ def check(candidate, source, sandbox, lean, comparator, search_paths):
     print(f"Checking {statement}", flush=True)
     with tempfile.TemporaryDirectory(prefix="abc-upper-") as tmp:
         root = Path(tmp).resolve()
-        trusted, incoming, compiled = [root / name for name in ("trusted", "incoming", "compiled")]
-        for path in (trusted, incoming, compiled):
+        trusted, challenge, incoming, compiled = [
+            root / name for name in ("trusted", "challenge", "incoming", "compiled")
+        ]
+        for path in (trusted, challenge, incoming, compiled):
             path.mkdir()
         (trusted / "Hillclimb.lean").write_bytes((CHECKOUT / "lean/Hillclimb.lean").read_bytes())
-        (trusted / "Challenge.lean").write_text("import Hillclimb\n\n" + statement + " := by sorry\n")
+        (challenge / "Challenge.lean").write_text("import Hillclimb\n\n" + statement + " := by sorry\n")
         (incoming / "Solution.lean").write_bytes(source.read_bytes())
         env = os.environ | {"LEAN_PATH": ":".join(str(p) for p in [trusted, *search_paths])}
-        for module in ("Hillclimb", "Challenge"):
+        for directory, module in ((trusted, "Hillclimb"), (challenge, "Challenge")):
             subprocess.run([str(lean), "-o", f"{module}.olean", f"{module}.lean"],
-                           cwd=trusted, env=env, check=True, timeout=120)
+                           cwd=directory, env=env, check=True, timeout=120)
         toolchain = lean.resolve().parents[1]
         search_paths = [p for p in search_paths if p != toolchain / "lib/lean"]
         if not require_regular(comparator):
@@ -131,14 +133,14 @@ def check(candidate, source, sandbox, lean, comparator, search_paths):
             return False
         # A separate sandbox receives only the validated names of generated modules.
         # Unknown or forged declarations still must pass the independent kernel.
-        bindings = [*common, (compiled, "/solution"), (trusted, "/input"),
+        bindings = [*common, (compiled, "/solution"), (challenge, "/input"),
                     (comparator.parent, "/judge")]
         base_path = lean_path + ":/lean/lib/lean"
         # Invalid proofs produce nonzero from the checker. Reserve 31 for that
         # outcome and leave the runner infrastructure status distinguishable.
-        wrapped = '/judge/con-leche "$@" || { status=$?; [ "$status" = 1 ] && exit 31; exit "$status"; }'
+        wrapped = '/judge/con-leche "$@" || { case "$?" in 1|2) exit 31;; *) exit 3;; esac; }'
         return sandbox.run(bindings, ["/bin/sh", "-ec", wrapped, "sh", "--jobs=4", "--olean",
-                           f"--trusted-search-path={base_path}",
+                           f"--trusted-search-path=/input:{base_path}",
                            f"--search-path=/solution:{base_path}",
                            "--compare", "Challenge", "Solution"])
 

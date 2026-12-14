@@ -148,9 +148,12 @@ def parse_issue(issue, repository):
                 value = {"height": h, "seed": value["seed"]}
             else:
                 number(value)
+            environment = payload.get("environment", "mathlib")
+            need(environment in ("mathlib", "openai-effective-abc"),
+                 "Use the mathlib or openai-effective-abc proof environment.")
             source = block(body, "lean")
             need(len(source.encode()) <= 60_000, "The Lean proof must fit in 60 KB.")
-            return entry | {"side": side, "value": value}, source
+            return entry | {"side": side, "value": value, "environment": environment}, source
         raise Invalid("Use kind lower or upper.")
     except (Invalid, json.JSONDecodeError, RecursionError) as error:
         return entry | {"rejection": str(error) if isinstance(error, Invalid)
@@ -216,6 +219,7 @@ def publish(repository, candidate, lean_result):
         if result == "already accepted":
             accepted = next(row for row in ledger["records"] if row.get("issue") == n)
             comment(repository, n, accepted["body_sha256"], accepted_text(accepted))
+            close_issue(repository, n, "completed")
             return
         issue = json.loads(gh("api", f"repos/{repository}/issues/{n}"))
         if hashlib.sha256((issue.get("body") or "").encode()).hexdigest() != candidate["body_sha256"]:
@@ -223,6 +227,7 @@ def publish(repository, candidate, lean_result):
             return
         if result != "accepted":
             comment(repository, n, candidate["body_sha256"], f"**Not accepted.** {result}")
+            close_issue(repository, n, "not_planned")
             return
         when = max(ledger["as_of"], datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
         candidate["time"] = when
@@ -235,9 +240,15 @@ def publish(repository, candidate, lean_result):
         attempt = subprocess.run(["git", "push", "origin", "HEAD:main"], cwd=ROOT)
         if attempt.returncode == 0:
             comment(repository, n, candidate["body_sha256"], accepted_text(candidate))
+            close_issue(repository, n, "completed")
             return
         time.sleep(min(2 ** retry, 15))
     raise SystemExit("Could not publish after eight attempts")
+
+
+def close_issue(repository, number, reason):
+    gh("api", "--method", "PATCH", f"repos/{repository}/issues/{number}",
+       "-f", "state=closed", "-f", f"state_reason={reason}")
 
 
 def accepted_text(row):

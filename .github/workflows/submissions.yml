@@ -18,7 +18,7 @@ jobs:
   verify:
     if: github.event_name == 'workflow_dispatch' || github.event.issue.user.type == 'User'
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     outputs:
       candidate: ${{ steps.prepare.outputs.candidate }}
       needs_lean: ${{ steps.prepare.outputs.needs_lean }}
@@ -36,7 +36,17 @@ jobs:
         run: python3 scripts/intake.py prepare
       - name: Set up Lean and independent checker
         if: steps.prepare.outputs.needs_lean == 'true'
-        run: bash scripts/setup-lean.sh "$RUNNER_TEMP/judge"
+        env:
+          CANDIDATE: ${{ steps.prepare.outputs.candidate }}
+        run: |
+          set -euo pipefail
+          environment="$(python3 -c 'import json,os; print(json.loads(os.environ["CANDIDATE"])["environment"])')"
+          if [ "$environment" = openai-effective-abc ]; then
+            bash scripts/setup-lean.sh "$RUNNER_TEMP/judge" comparator-only
+            bash scripts/setup-oai.sh "$RUNNER_TEMP/judge"
+          else
+            bash scripts/setup-lean.sh "$RUNNER_TEMP/judge"
+          fi
       - name: Check the Lean proof in isolation
         if: steps.prepare.outputs.needs_lean == 'true'
         id: lean
