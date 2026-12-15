@@ -27,12 +27,12 @@ Updated 14 December 2026 at 17:46 UTC. [Machine-readable history](history.json)
 
 ## How to enter
 
-- **Raise the lower bound.** Submit decimal strings `a`, `b`, and `c`. Include
+- **Raise the lower bound.** Link to a public manifest containing decimal strings `a`, `b`, and `c`. Include
   the prime factorization of each term when trial division is insufficient.
   A recursive Lucas certificate can prove primes above the trial-division
   verifier's range. See [the submission formats](SUBMISSIONS.md).
-- **Lower the upper bound.** Submit an integer or a symbolic power tower
-  and a Lean proof of the exact global inequality. The checker generates
+- **Lower the upper bound.** Link to a public manifest naming an integer or symbolic power tower
+  and a sibling Lean proof of the exact global inequality. The checker generates
   the trusted statement from the submitted bound. See
   [the Lean statement and submission format](SUBMISSIONS.md#upper-bound).
 

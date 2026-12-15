@@ -14,6 +14,7 @@ import sys
 import time
 
 from board import Bound, compare, standings, ROOT
+from linked_submission import BadLink, Snapshot, issue_snapshot
 
 DIGITS = 1000
 TRIAL_LIMIT = 50_000
@@ -135,7 +136,14 @@ def parse_issue(issue, repository):
              "evidence": f"https://github.com/{repository}/issues/{issue_number}",
              "body_sha256": digest}
     try:
-        payload = json.loads(block(body, "json"))
+        snapshot = issue_snapshot(body)
+        if snapshot is not None:
+            payload, digest = snapshot.manifest()
+            entry |= {"submission_url": snapshot.manifest_url(), "manifest_sha256": digest}
+        else:
+            need(issue_number <= 4 or repository != "Vilin97/abc-hillclimb",
+                 "Include a public GitHub submission folder or manifest link pinned to a full commit SHA.")
+            payload = json.loads(block(body, "json"))
         need(isinstance(payload, dict), "Submit a JSON object.")
         side = payload.get("kind")
         if side == "lower":
@@ -154,6 +162,11 @@ def parse_issue(issue, repository):
             need(environment in ("mathlib", "openai-effective-abc"),
                  "Use the mathlib or openai-effective-abc proof environment.")
             candidate = entry | {"side": side, "value": value, "environment": environment}
+            if snapshot is not None:
+                digest = payload.get("proof_sha256")
+                need(isinstance(digest, str) and re.fullmatch("[0-9a-f]{64}", digest),
+                     "Include the lowercase SHA256 of Submission.lean in the manifest.")
+                return candidate | {"proof_sha256": digest}, None
             if "source" in payload:
                 ref = payload["source"]
                 need(isinstance(ref, dict) and set(ref) == {"commit", "sha256"},
@@ -167,8 +180,8 @@ def parse_issue(issue, repository):
             need(len(source.encode()) <= 60_000, "Inline Lean source must fit in 60 KB.")
             return candidate, source
         raise Invalid("Use kind lower or upper.")
-    except (Invalid, json.JSONDecodeError, RecursionError) as error:
-        return entry | {"rejection": str(error) if isinstance(error, Invalid)
+    except (Invalid, BadLink, json.JSONDecodeError, RecursionError) as error:
+        return entry | {"rejection": str(error) if isinstance(error, (Invalid, BadLink))
                         else "Invalid JSON or certificate nesting."}, None
 
 
@@ -226,6 +239,12 @@ def prepare(repository, n):
     if decision != "accepted":
         candidate["rejection"] = decision
         proof = None
+    if decision == "accepted" and "proof_sha256" in candidate:
+        try:
+            snapshot = Snapshot.from_url(candidate["submission_url"])
+            proof = snapshot.proof(candidate["proof_sha256"])
+        except BadLink as error:
+            candidate["rejection"] = str(error)
     if decision == "accepted" and "source" in candidate:
         try:
             proof = read_source(repository, candidate["source"])

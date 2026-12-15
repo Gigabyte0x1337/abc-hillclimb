@@ -1,11 +1,20 @@
 # Submission formats
 
-Open an issue using the matching form. You can also use a blank issue with
-the same fenced blocks. The bot closes checked issues. To correct a rejection,
-edit the issue and reopen it if GitHub does not start a new run. Successful
-entries are kept as dated records.
+Open an issue with a link to a **public GitHub folder or submission.json**
+at a full 40-character commit SHA. For example, replace the uppercase
+placeholders in `https://github.com/OWNER/REPO/tree/FULL_COMMIT_SHA/FOLDER`.
+To obtain a permanent link from GitHub, open the file and press **y** before
+copying the URL. Use a new commit and edit the issue to make a correction.
+
+The issue contains the link. The checker fetches only `submission.json`
+and, for an upper bound, the sibling `Submission.lean`. The submitter's
+build files and dependencies are ignored. The verifier records the source
+commit and content digests. The bot replies and closes checked issues.
+The approach follows [LeanEval's pinned source snapshot workflow](https://lean-lang.org/eval/submit/).
 
 ## Lower bound
+
+Save the following shape as `submission.json` in your public snapshot.
 
 ```json
 {
@@ -31,11 +40,12 @@ Inputs allow up to 1,000 decimal digits per integer field.
 
 ## Upper bound
 
-Use a JSON block with `{"kind":"upper","bound":"123456789"}` for an
-explicit integer. Use `{"kind":"upper","bound":{"height":4,"seed":"9600003"}}`
-for a power tower. The arguments are height first and seed second.
+Put `{"kind":"upper","bound":"123456789"}` in `submission.json` for an explicit integer. Use `{"kind":"upper","bound":{"height":4,"seed":"9600003"}}`
+for a power tower. The arguments are height first and seed second. Add the lowercase
+`proof_sha256` of the sibling `Submission.lean` to the manifest.
+Use `sha256sum Submission.lean` to obtain it.
 
-In the separate `lean` block, import `Hillclimb` and prove the following
+In `Submission.lean`, import `Hillclimb` and prove the following
 theorem for the exact bound you submitted. Replace the proof placeholder
 with a complete Lean proof.
 
@@ -60,7 +70,7 @@ with the network disabled and no GitHub credentials. A separate container
 runs the independent [con-leche comparator](https://github.com/leanprover/con-leche)
 against a trusted statement generated from the decimal bound fields. The
 publishing job receives the verified verdict and sanitized record fields.
-Inline Lean source is limited to 60 KB. Elaboration has four minutes. Comparison
+The manifest is limited to 256 KB and Lean source to 950 KB. Elaboration has four minutes. Comparison
 has four minutes for ordinary submissions and fifteen for the OpenAI
 proof environment, which checks a substantially larger import closure.
 
@@ -76,17 +86,3 @@ The [OpenAI corollary example](examples/openai-effective-bound.lean) uses
 the upstream logarithmic theorem at radical saving `1/3` to prove
 `B(0.5) ≤ tow_4(9600003)`. The issue checker compares that corollary
 against the same generated global statement used for other submissions.
-
-### Longer Lean submissions
-
-For source up to 950 KB, use a file already stored in this repository at
-`proofs/<sha256>.lean`, where the filename is its lowercase SHA256 digest.
-Pin the exact Git commit and the digest in the issue's JSON object. The
-file can live on a proof-source branch.
-
-```json
-{"kind":"upper","bound":{"height":4,"seed":"136"},"environment":"openai-effective-abc","source":{"commit":"<40 hexadecimal digits>","sha256":"<64 hexadecimal digits>"}}
-```
-
-The linked file replaces the inline Lean block. The runner verifies the
-digest before passing the file to the same isolated checker.

@@ -1,13 +1,12 @@
 name: Lower bound
-description: Submit an explicit abc triple to raise the lower bound.
+description: Link to a public GitHub snapshot with your lower-bound submission.
 title: "Lower bound: "
 body:
-  - type: textarea
+  - type: input
     id: submission
     attributes:
-      label: Triple
-      description: Enter a JSON object with a, b and c as positive decimal strings. For large prime factors see SUBMISSIONS.md.
-      render: json
-      placeholder: '{"kind":"lower","a":"...","b":"...","c":"..."}'
+      label: Submission link
+      description: Link to a public GitHub folder or submission.json, pinned to a full commit SHA.
+      placeholder: https://github.com/owner/repo/tree/FULL_COMMIT_SHA/path
     validations:
       required: true
