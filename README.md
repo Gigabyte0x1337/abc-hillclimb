@@ -10,16 +10,17 @@ so the quality threshold is equivalently `log(c) / log(rad(abc)) > 1.5`.
 
 ## Standings
 
-**Current bracket** · `215580409493697049516355837 ≤ B(0.5) ≤ tow_4(121)`
+**Current bracket** · `215580409493697049516355837 ≤ B(0.5) ≤ tow_3(1689500753429460233903008012917997394)`
 
-**Exact gap ratio U/L** · `tow_4(121) / 215580409493697049516355837`
+**Exact gap ratio U/L** · `tow_3(1689500753429460233903008012917997394) / 215580409493697049516355837`
 
-Updated 15 December 2026 at 01:29 UTC. [Machine-readable history](history.json)
+Updated 15 December 2026 at 23:47 UTC. [Machine-readable history](history.json)
 
 ![Lower and upper bounds over time on a shared iterated-log scale](bounds.svg)
 
 | Accepted (UTC) | Side | New bound | GitHub account or historical credit | Issue or source |
 | --- | --- | --- | --- | --- |
+| 2026-12-15 23:47:47 | Upper | `tow_3(1689500753429460233903008012917997394)` | @Gigabyte0x1337 | [#11](https://github.com/Vilin97/abc-hillclimb/issues/11) |
 | 2026-12-15 01:29:08 | Upper | `tow_4(121)` | @Vilin97 | [#10](https://github.com/Vilin97/abc-hillclimb/issues/10) |
 | 2026-12-15 01:17:04 | Upper | `tow_4(123)` | @Vilin97 | [#9](https://github.com/Vilin97/abc-hillclimb/issues/9) |
 | 2026-12-15 01:06:15 | Upper | `tow_4(124)` | @Vilin97 | [#8](https://github.com/Vilin97/abc-hillclimb/issues/8) |

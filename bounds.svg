@@ -17,28 +17,29 @@
 <line class="grid" x1="58.00" y1="66" x2="58.00" y2="289"/>
 <text class="muted" text-anchor="middle" x="58.00" y="311">13 Dec</text>
 <line class="grid" x1="206.00" y1="66" x2="206.00" y2="289"/>
-<text class="muted" text-anchor="middle" x="206.00" y="311">13 Dec</text>
+<text class="muted" text-anchor="middle" x="206.00" y="311">14 Dec</text>
 <line class="grid" x1="354.00" y1="66" x2="354.00" y2="289"/>
 <text class="muted" text-anchor="middle" x="354.00" y="311">14 Dec</text>
 <line class="grid" x1="502.00" y1="66" x2="502.00" y2="289"/>
-<text class="muted" text-anchor="middle" x="502.00" y="311">14 Dec</text>
+<text class="muted" text-anchor="middle" x="502.00" y="311">15 Dec</text>
 <line class="grid" x1="650.00" y1="66" x2="650.00" y2="289"/>
-<text class="muted" text-anchor="middle" x="650.00" y="311">15 Dec</text>
+<text class="muted" text-anchor="middle" x="650.00" y="311">16 Dec</text>
 <text x="354" y="338" class="muted" text-anchor="middle">Time (UTC)</text>
-<path class="upper" d="M 58.00 84.47 H 486.29 V 154.13 H 563.61 V 172.54 H 564.51 V 172.57 H 567.97 V 172.68 H 569.96 V 172.71 H 571.56 V 172.83 H 573.66 V 172.86 H 576.00 V 172.94 H 650" style="fill:none" stroke-width="3" stroke-dasharray="8 5"/>
+<path class="upper" d="M 58.00 84.47 H 343.24 V 154.13 H 394.73 V 172.54 H 395.33 V 172.57 H 397.63 V 172.68 H 398.96 V 172.71 H 400.02 V 172.83 H 401.42 V 172.86 H 402.98 V 172.94 H 576.00 V 172.97 H 650" style="fill:none" stroke-width="3" stroke-dasharray="8 5"/>
 <circle class="upper" cx="58.00" cy="84.47" r="4"><title>Upper bound tow_6(3000000000000000)</title></circle>
-<circle class="upper" cx="486.29" cy="154.13" r="4"><title>Upper bound tow_4(9600003)</title></circle>
-<circle class="upper" cx="563.61" cy="172.54" r="4"><title>Upper bound tow_4(132)</title></circle>
-<circle class="upper" cx="564.51" cy="172.57" r="4"><title>Upper bound tow_4(131)</title></circle>
-<circle class="upper" cx="567.97" cy="172.68" r="4"><title>Upper bound tow_4(128)</title></circle>
-<circle class="upper" cx="569.96" cy="172.71" r="4"><title>Upper bound tow_4(127)</title></circle>
-<circle class="upper" cx="571.56" cy="172.83" r="4"><title>Upper bound tow_4(124)</title></circle>
-<circle class="upper" cx="573.66" cy="172.86" r="4"><title>Upper bound tow_4(123)</title></circle>
-<circle class="upper" cx="576.00" cy="172.94" r="4"><title>Upper bound tow_4(121)</title></circle>
-<path class="lower" d="M 58.00 269.38 H 480.30 V 268.01 H 650" style="fill:none" stroke-width="3" stroke-dasharray="none"/>
+<circle class="upper" cx="343.24" cy="154.13" r="4"><title>Upper bound tow_4(9600003)</title></circle>
+<circle class="upper" cx="394.73" cy="172.54" r="4"><title>Upper bound tow_4(132)</title></circle>
+<circle class="upper" cx="395.33" cy="172.57" r="4"><title>Upper bound tow_4(131)</title></circle>
+<circle class="upper" cx="397.63" cy="172.68" r="4"><title>Upper bound tow_4(128)</title></circle>
+<circle class="upper" cx="398.96" cy="172.71" r="4"><title>Upper bound tow_4(127)</title></circle>
+<circle class="upper" cx="400.02" cy="172.83" r="4"><title>Upper bound tow_4(124)</title></circle>
+<circle class="upper" cx="401.42" cy="172.86" r="4"><title>Upper bound tow_4(123)</title></circle>
+<circle class="upper" cx="402.98" cy="172.94" r="4"><title>Upper bound tow_4(121)</title></circle>
+<circle class="upper" cx="576.00" cy="172.97" r="4"><title>Upper bound tow_3(1689500753429460233903008012917997394)</title></circle>
+<path class="lower" d="M 58.00 269.38 H 339.25 V 268.01 H 650" style="fill:none" stroke-width="3" stroke-dasharray="none"/>
 <circle class="lower" cx="58.00" cy="269.38" r="4"><title>Lower bound 613474845886230468750</title></circle>
-<circle class="lower" cx="480.30" cy="268.01" r="4"><title>Lower bound 215580409493697049516355837</title></circle>
-<text class="ink" x="664" y="177.94">Upper bound</text>
+<circle class="lower" cx="339.25" cy="268.01" r="4"><title>Lower bound 215580409493697049516355837</title></circle>
+<text class="ink" x="664" y="177.97">Upper bound</text>
 <text class="ink" x="664" y="273.01">Lower bound</text>
 </g>
 </svg>
