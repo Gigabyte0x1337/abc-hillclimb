@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-15T00:58:01Z",
+  "as_of": "2026-12-15T01:06:15Z",
   "records": [
     {
       "time": "2026-12-13T05:00:00Z",
@@ -164,6 +164,22 @@
       "environment": "openai-effective-abc",
       "proof_sha256": "a30cd799500d61ee8441c72868f398449c5aab3607bd00e53f3ecd6b3ed402cd",
       "time": "2026-12-15T00:58:01Z"
+    },
+    {
+      "issue": 8,
+      "credit": "@Vilin97",
+      "evidence": "https://github.com/Vilin97/abc-hillclimb/issues/8",
+      "body_sha256": "2e4580f9d7678ce2b09116acf39a320f1644663839c889ee23d39eebf0fedbc2",
+      "submission_url": "https://github.com/Vilin97/abc-hillclimb/blob/2ae4247bf7ae74d6b982ff46335b3d0b2d49efe2/submissions/upper/be53a3cb5635d2975bf31247da87fc3168b2df320ec303dce2851af35e87d937/submission.json",
+      "manifest_sha256": "be53a3cb5635d2975bf31247da87fc3168b2df320ec303dce2851af35e87d937",
+      "side": "upper",
+      "value": {
+        "height": 4,
+        "seed": "124"
+      },
+      "environment": "openai-effective-abc",
+      "proof_sha256": "9a88c38475a916dbacea44be16e7ab328cb8c1d848ba1ce4432059615e57e459",
+      "time": "2026-12-15T01:06:15Z"
     }
   ]
 }
