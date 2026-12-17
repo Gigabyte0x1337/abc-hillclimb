@@ -107,7 +107,13 @@ the entire combined proof in verified mode and requires it to justify
 `hillclimb_upper`. The runner never executes a submitted build script or
 accepts a submitted challenge.
 
-For example, the [seed 92 derivation](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/654f1ff458dd8d9433c0e01772582da306708e7e/tower92/ALPOGE.md)
+The [seed 86 submission](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/d9c5616b350ad70dff314d8bec4505072a189dea/research/abc_below92_2026-12-16/tower86/submission.json)
+uses a 939,943-byte extension. The [replay instructions](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/7c16aace934d9656aeec93ef418566d7cbdeb52d/research/REVIEW.md)
+use the issue checker's download and digest checks before the Docker comparison.
+The [seed 76 extension](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/7c16aace934d9656aeec93ef418566d7cbdeb52d/research/abc_scale_76_2026-12-17/REPLAY.md)
+is 34,797,535 bytes and requires a separate local replay.
+
+For a smaller file, the [seed 92 derivation](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/654f1ff458dd8d9433c0e01772582da306708e7e/tower92/ALPOGE.md)
 uses the strict estimate at $j=3$, where $3\log R>2\log c$ excludes a qualifying
 triple. The [rebuild instructions](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/654f1ff458dd8d9433c0e01772582da306708e7e/tower92/proof/README.md)
 explain how the [extension](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/654f1ff458dd8d9433c0e01772582da306708e7e/tower92/proof/proof.ndjson)
