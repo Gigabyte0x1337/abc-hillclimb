@@ -107,29 +107,29 @@ the entire combined proof in verified mode and requires it to justify
 `hillclimb_upper`. The runner never executes a submitted build script or
 accepts a submitted challenge.
 
-The [seed 86 submission](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/d9c5616b350ad70dff314d8bec4505072a189dea/research/abc_below92_2026-12-16/tower86/submission.json)
-uses a 939,943-byte extension. The [replay instructions](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/7c16aace934d9656aeec93ef418566d7cbdeb52d/research/REVIEW.md)
-use the issue checker's download and digest checks before the Docker comparison.
-The [seed 76 extension](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/7c16aace934d9656aeec93ef418566d7cbdeb52d/research/abc_scale_76_2026-12-17/REPLAY.md)
-is 34,797,535 bytes and requires a separate local replay.
+The [seed 85 example](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/d38eedb9400f15da5d1c31c9b1326af76b06d26b/research/relative_growth_2026-12-17/compact85/submission.json)
+uses a 873,423-byte extension. The [replay instructions](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/2710b191fb6942b004b853c6ec785dc0dd57fc12/research/REVIEW.md)
+include the issue checker's download and digest checks and the Docker comparison.
+The [stronger explicit bound](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/d38eedb9400f15da5d1c31c9b1326af76b06d26b/research/relative_growth_2026-12-17/exact/README.md)
+requires a 34,452,268-byte extension and is too large for this submission format.
 
-For a smaller file, the [seed 92 derivation](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/654f1ff458dd8d9433c0e01772582da306708e7e/tower92/ALPOGE.md)
-uses the strict estimate at $j=3$, where $3\log R>2\log c$ excludes a qualifying
-triple. The [rebuild instructions](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/654f1ff458dd8d9433c0e01772582da306708e7e/tower92/proof/README.md)
-explain how the [extension](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/654f1ff458dd8d9433c0e01772582da306708e7e/tower92/proof/proof.ndjson)
-was constructed. Its manifest would be
+The [seed 85 derivation](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/d38eedb9400f15da5d1c31c9b1326af76b06d26b/research/relative_growth_2026-12-17/compact85/README.md)
+keeps the original row estimate and uses the exact denominator for the other
+size estimate. See the [rebuild instructions](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/d38eedb9400f15da5d1c31c9b1326af76b06d26b/research/relative_growth_2026-12-17/REPLAY.md)
+and [earlier seed 92 example](https://github.com/Gigabyte0x1337/abc-hillclimb-upper/blob/654f1ff458dd8d9433c0e01772582da306708e7e/tower92/ALPOGE.md).
+The seed 85 manifest is
 
 ```json
 {
   "kind": "upper",
   "environment": "project11-export",
-  "bound": {"height": 3, "seed": "92"},
-  "proof_sha256": "211ecc5a35380d7bcb4e65b10ef01ffed0e9bd23ef09bff496a1322c1c305a08"
+  "bound": {"height": 3, "seed": "85"},
+  "proof_sha256": "495cba5276d0982cabce274c87e80e809c41e3692dc831684df2e9ec13b6c8c1"
 }
 ```
 
-To replay that example locally on Linux with Docker, curl and zstd, run from
-the repository root. Changing only the target seed to 91 should give rejection
+To replay that example locally on Linux with Docker, elan, curl and zstd, run from
+the repository root. Changing only the target seed to 84 should give rejection
 (exit 31) because the same proof has a different conclusion.
 
 ```bash
@@ -137,10 +137,11 @@ set -euo pipefail
 work="$PWD/.work"
 bash scripts/setup-lean.sh "$work" comparator-only
 bash scripts/setup-project11.sh "$work"
-curl -fsSL https://raw.githubusercontent.com/Gigabyte0x1337/abc-hillclimb-upper/654f1ff458dd8d9433c0e01772582da306708e7e/tower92/proof/proof.ndjson -o "$work/proof.ndjson"
-echo "211ecc5a35380d7bcb4e65b10ef01ffed0e9bd23ef09bff496a1322c1c305a08  $work/proof.ndjson" | sha256sum --check
+export PATH="$(cat "$work/lean-prefix")/bin:$PATH"
+curl -fsSL https://raw.githubusercontent.com/Gigabyte0x1337/abc-hillclimb-upper/d38eedb9400f15da5d1c31c9b1326af76b06d26b/research/relative_growth_2026-12-17/compact85/proof.ndjson -o "$work/proof.ndjson"
+echo "495cba5276d0982cabce274c87e80e809c41e3692dc831684df2e9ec13b6c8c1  $work/proof.ndjson" | sha256sum --check
 python3 scripts/verify_lean.py --runtime docker \
   --lean "$(cat "$work/lean-prefix")/bin/lean" --lean-path "$(cat "$work/lean-path")" \
   --comparator "$work/con-leche/.lake/build/bin/con-leche" --compare-timeout 900 \
-  --project11 "$work/project11" --bound '{"height":3,"seed":"92"}' "$work/proof.ndjson"
+  --project11 "$work/project11" --bound '{"height":3,"seed":"85"}' "$work/proof.ndjson"
 ```
